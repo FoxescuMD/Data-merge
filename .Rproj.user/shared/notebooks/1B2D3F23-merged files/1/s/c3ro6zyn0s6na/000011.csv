@@ -1,0 +1,6 @@
+"0",""
+"0","anti_join("
+"0","  data_2,"
+"0","  data_1,"
+"0","  by = c(""Scan_Name"" = ""Scan_ID"", ""roi"" = ""ROI_ID"")"
+"0",")"

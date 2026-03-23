@@ -1,0 +1,114 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+Annotation_template_Islets_vs_pancreas.xlsx is the file that contains the donor data
+islet_AOI_Annotations_1.xlsx is the actual file i want to import the data from the previous one
+
+
+load data
+```{r}
+library(readxl)
+data_1 <- read_excel("Annotation_template_Islets_vs_pancreas.xlsx")
+data_2 <- read_excel("islet_AOI_Annotations_1.xlsx")
+```
+
+```{r}
+library(dplyr)
+
+merged_data <- full_join(
+  data_1,
+  data_2,
+  by = c(
+    "Scan_ID" = "Scan_Name",
+    "ROI_ID" = "roi"
+  )
+)
+```
+```{r}
+library(writexl)
+
+write_xlsx(merged_data, "merged_data.xlsx")
+```
+
+
+```{r}
+anti_join(
+  data_1,
+  data_2,
+  by = c("Scan_ID" = "Scan_Name", "ROI_ID" = "roi")
+)
+
+anti_join(
+  data_2,
+  data_1,
+  by = c("Scan_Name" = "Scan_ID", "roi" = "ROI_ID")
+)
+```
+check for duplicates
+```{r}
+data_1 %>%
+  count(Scan_ID, ROI_ID) %>%
+  filter(n > 1)
+```
+
+```{r}
+data_2 %>%
+  count(Scan_Name, roi) %>%
+  filter(n > 1)
+```
+```{r}
+data_1 %>%
+  count(Scan_ID, ROI_ID) %>%
+  summarise(max_n = max(n), n_dup = sum(n > 1))
+```
+```{r}
+data_1 %>%
+  count(Scan_ID, ROI_ID) %>%
+  summarise(max_n = max(n), n_dup = sum(n > 1))
+```
+```{r}
+colnames(data_1)
+colnames(data_2)
+```
+overlap check
+```{r}
+intersect(
+  paste(data_1$Scan_ID, data_1$ROI_ID),
+  paste(data_2$Scan_Name, data_2$roi)
+)
+```
+Check id data_1 intersect perfectly with merged file
+```{r}
+nrow(data_1)
+nrow(merged_data)
+```
+```{r}
+anti_join(
+  data_1,
+  merged_data,
+  by = c("Scan_ID", "ROI_ID")
+)
+```
+
+```{r}
+anti_join(
+  merged_data,
+  data_1,
+  by = c("Scan_ID", "ROI_ID")
+)
+```
+
+```{r}
+all(
+  paste(data_1$Scan_ID, data_1$ROI_ID) %in%
+  paste(merged_data$Scan_ID, merged_data$ROI_ID)
+)
+```
+
+```{r}
+merged_data %>%
+  count(Scan_ID, ROI_ID) %>%
+  summarise(max_n = max(n))
+```
+
